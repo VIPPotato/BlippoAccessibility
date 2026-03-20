@@ -1,0 +1,180 @@
+using MelonLoader;
+using UnityEngine;
+using System.Collections;
+
+[assembly: MelonInfo(typeof(BlippoAccess.Main), "BlippoAccess", "1.0.0", "BlippoAccess Team")]
+[assembly: MelonGame("Noble Robot", "Blippo+")]
+
+namespace BlippoAccess
+{
+    /// <summary>
+    /// Main mod entry point. Coordinates all handlers and processes global hotkeys.
+    /// </summary>
+    public class Main : MelonMod
+    {
+        #region Fields
+
+        private bool _gameReady = false;
+
+        /// <summary>
+        /// Debug mode - when true, logs all screenreader output and detailed game state.
+        /// Toggle with F12.
+        /// </summary>
+        public static bool DebugMode = false;
+
+        #endregion
+
+        #region Lifecycle
+
+        public override void OnInitializeMelon()
+        {
+            ScreenReader.Initialize();
+            Loc.Initialize();
+            InitializeHandlers();
+            MelonCoroutines.Start(AnnounceStartupDelayed());
+        }
+
+        private void InitializeHandlers()
+        {
+            // Create handler instances here
+        }
+
+        private IEnumerator AnnounceStartupDelayed()
+        {
+            yield return new WaitForSeconds(1f);
+            ScreenReader.Say(Loc.Get("mod_loaded"));
+        }
+
+        public override void OnUpdate()
+        {
+            if (!CheckGameReady()) return;
+
+            if (ProcessHotkeys()) return;
+
+            UpdateHandlers();
+        }
+
+        private bool CheckGameReady()
+        {
+            if (_gameReady) return true;
+
+            if (GameManager.instance != null)
+            {
+                _gameReady = true;
+                MelonLogger.Msg("Game ready");
+            }
+
+            return _gameReady;
+        }
+
+        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+        {
+            MelonLogger.Msg($"Scene loaded: {sceneName}");
+            DebugLogger.LogState($"Scene changed to: {sceneName}");
+            _gameReady = false;
+        }
+
+        public override void OnApplicationQuit()
+        {
+            ScreenReader.Shutdown();
+        }
+
+        #endregion
+
+        #region Hotkeys
+
+        /// <summary>
+        /// Processes global hotkeys. Returns true if a key was handled.
+        /// </summary>
+        private bool ProcessHotkeys()
+        {
+            // Ctrl+Up/Down: line-by-line navigation
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if (ctrl && Input.GetKeyDown(KeyCode.UpArrow))
+            {
+                DebugLogger.LogInput("Ctrl+Up", "Previous line");
+                ScreenReader.PreviousLine();
+                return true;
+            }
+            if (ctrl && Input.GetKeyDown(KeyCode.DownArrow))
+            {
+                DebugLogger.LogInput("Ctrl+Down", "Next line");
+                ScreenReader.NextLine();
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F12))
+            {
+                DebugMode = !DebugMode;
+                var status = DebugMode ? "enabled" : "disabled";
+                MelonLogger.Msg($"Debug mode {status}");
+                ScreenReader.Say($"Debug mode {status}");
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F1))
+            {
+                DebugLogger.LogInput("F1", "Help");
+                AnnounceHelp();
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F2))
+            {
+                DebugLogger.LogInput("F2", "Where am I");
+                AnnounceCurrentScreen();
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F3))
+            {
+                DebugLogger.LogInput("F3", "History back");
+                ScreenReader.HistoryBack();
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F4))
+            {
+                DebugLogger.LogInput("F4", "History forward");
+                ScreenReader.HistoryForward();
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F5))
+            {
+                DebugLogger.LogInput("F5", "Repeat last");
+                ScreenReader.RepeatLast();
+                return true;
+            }
+
+            return false;
+        }
+
+        #endregion
+
+        #region Handler Updates
+
+        private void UpdateHandlers()
+        {
+            // Call Update() on all handlers that need per-frame checks
+        }
+
+        #endregion
+
+        #region Help
+
+        private void AnnounceHelp()
+        {
+            string help = Loc.Get("help_keys");
+            ScreenReader.Say(help);
+        }
+
+        private void AnnounceCurrentScreen()
+        {
+            string name = ScreenHandler.GetScreenName(GameManager.currentSystemScreen);
+            ScreenReader.Say(Loc.Get("current_screen", name));
+        }
+
+        #endregion
+    }
+}
