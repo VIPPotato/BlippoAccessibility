@@ -147,6 +147,21 @@ namespace BlippoAccess
                 return true;
             }
 
+            if (Input.GetKeyDown(KeyCode.F6))
+            {
+                if (Credits.creditsActive)
+                {
+                    DebugLogger.LogInput("F6", "Read credits section");
+                    CreditsHandler.ReadCurrentSection();
+                }
+                else
+                {
+                    DebugLogger.LogInput("F6", "Elapsed time");
+                    BroadcastHandler.AnnounceElapsedTime();
+                }
+                return true;
+            }
+
             return false;
         }
 
@@ -156,7 +171,8 @@ namespace BlippoAccess
 
         private void UpdateHandlers()
         {
-            // Call Update() on all handlers that need per-frame checks
+            TunerCalibrationHandler.Update();
+            CreditsHandler.Update();
         }
 
         #endregion

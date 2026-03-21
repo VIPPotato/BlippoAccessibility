@@ -2,6 +2,23 @@
 
 An accessibility mod for [Blippo+](https://store.steampowered.com/app/3323850/Blippo/) that adds screen reader support via [Tolk](https://github.com/ndarilek/tolk).
 
+## Features
+
+- Screen change announcements
+- Menu navigation and button reading
+- Program Guide channel and episode info
+- Message reading with line-by-line support
+- Femtofax message reading
+- Video caption reading
+- Packette Load step announcements
+- Signal Loss modal announcements
+- Tooltip reading
+- Broadcast elapsed time (F6)
+- Credits section reading with auto-scroll tracking
+- Tuner Calibration slider reading
+- Announcement history (F3/F4)
+- Where am I (F2)
+
 ## Requirements
 
 - Blippo+ (Steam, v1.0.3+)
@@ -19,6 +36,13 @@ An accessibility mod for [Blippo+](https://store.steampowered.com/app/3323850/Bl
 ## Key Bindings
 
 - F1: Help
+- F2: Where am I (current screen)
+- F3: History back
+- F4: History forward
+- F5: Repeat last announcement
+- F6: Elapsed time (broadcast) / Read credits section (credits)
+- Ctrl+Up: Previous line
+- Ctrl+Down: Next line
 - F12: Toggle debug mode
 
 ## Building from Source

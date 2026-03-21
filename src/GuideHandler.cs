@@ -64,11 +64,22 @@ namespace BlippoAccess
         }
 
         /// <summary>
+        /// Returns true if the current screen is one where guide info should be announced.
+        /// </summary>
+        private static bool IsOnRelevantScreen()
+        {
+            var screen = GameManager.currentSystemScreen;
+            return screen == SystemScreen.Type.PROGRAM_GUIDE
+                || screen == SystemScreen.Type.BROADCAST_DISPLAY;
+        }
+
+        /// <summary>
         /// Returns true if this text should be announced (not a duplicate within cooldown).
         /// </summary>
         private static bool ShouldAnnounce(string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
+            if (!IsOnRelevantScreen()) return false;
 
             float now = Time.unscaledTime;
             if (text == _lastAnnounced && (now - _lastAnnouncedTime) < CooldownSeconds)

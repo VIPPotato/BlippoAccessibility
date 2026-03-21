@@ -41,6 +41,11 @@ namespace BlippoAccess
                 if (__0 == _lastAnnounced) return;
 
                 _lastAnnounced = __0;
+
+                // Reset handler state on screen change
+                TunerCalibrationHandler.Reset();
+                CreditsHandler.Reset();
+
                 string name = GetScreenName(__0);
                 ScreenReader.SayHigh(name);
                 DebugLogger.LogState($"Screen changed to: {__0}");

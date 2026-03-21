@@ -1,10 +1,13 @@
 using HarmonyLib;
+using MelonLoader;
+using UnityEngine;
 
 namespace BlippoAccess
 {
     /// <summary>
     /// Announces PacketteLoad screen steps (scanning, signal acquired, channels found, scan complete).
     /// Reads the status text after each step transition.
+    /// Also works around a game bug where input gets stuck after first packette load.
     /// </summary>
     public static class PacketteHandler
     {
@@ -77,6 +80,32 @@ namespace BlippoAccess
                 // We announce the step name directly.
                 ScreenReader.Say(Loc.Get("packette_scan_complete"));
                 DebugLogger.LogState("Packette: Step 4 - Scan Complete");
+            }
+        }
+
+        /// <summary>
+        /// Workaround for game bug: after first packette load, input can get stuck disabled.
+        /// Forces NobleInput re-enable after InitializePackette transitions to the program guide.
+        /// </summary>
+        [HarmonyPatch(typeof(PacketteLoad), nameof(PacketteLoad.InitializePackette))]
+        public static class InitializePackettePatch
+        {
+            public static void Postfix()
+            {
+                MelonCoroutines.Start(AnnounceNavigationHint());
+            }
+
+            private static System.Collections.IEnumerator AnnounceNavigationHint()
+            {
+                // Wait for screen transition to complete
+                yield return new WaitForSeconds(2.5f);
+
+                if (GameManager.currentSystemScreen == SystemScreen.Type.PROGRAM_GUIDE)
+                {
+                    ScreenReader.Say(Loc.Get("packette_nav_hint"));
+                    DebugLogger.Log(LogCategory.Handler, "PacketteHandler",
+                        "Announced navigation hint after first packette load");
+                }
             }
         }
     }

@@ -80,7 +80,7 @@ namespace BlippoAccess
         {
             // ===== GENERAL =====
             _english["mod_loaded"] = "BlippoAccess loaded. F1 for help.";
-            _english["help_keys"] = "F1 Help. F2 Current screen. F5 Repeat. F3 and F4 History back and forward. Control Up and Down for line by line. F12 Debug mode.";
+            _english["help_keys"] = "F1 Help. F2 Current screen. F5 Repeat. F3 and F4 History back and forward. F6 Elapsed time on broadcast, or read credits section. Control Up and Down for line by line. F12 Debug mode.";
             _english["current_screen"] = "Current screen: {0}";
 
             // ===== HISTORY & LINE NAVIGATION =====
@@ -107,6 +107,7 @@ namespace BlippoAccess
 
             // ===== PACKETTE =====
             _english["packette_scan_complete"] = "Scan complete";
+            _english["packette_nav_hint"] = "Press Backspace to start navigating the program guide";
 
             // ===== SIGNAL LOSS =====
             _english["signal_warning"] = "Signal Warning";
@@ -115,6 +116,17 @@ namespace BlippoAccess
 
             // ===== FEMTOFAX =====
             _english["femtofax_rating"] = "Rating: {0}";
+
+            // ===== BROADCAST =====
+            _english["broadcast_elapsed"] = "{0} of {1} seconds, {2} percent";
+
+            // ===== TUNER CALIBRATION =====
+            _english["tuner_locked"] = "locked";
+            _english["tuner_unlocked"] = "unlocked";
+            _english["tuner_all_tuned"] = "All frequencies locked";
+
+            // ===== CREDITS =====
+            _english["credits_section"] = "Credits";
 
             // ===== MESSAGES =====
             _english["message_subject"] = "Subject: {0}";
