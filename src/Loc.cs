@@ -119,6 +119,11 @@ namespace BlippoAccess
 
             // ===== BROADCAST =====
             _english["broadcast_elapsed"] = "{0} of {1} seconds, {2} percent";
+            _english["broadcast_channel"] = "Channel {0}, {1}";
+            _english["broadcast_channel_number"] = "Channel {0}";
+
+            // ===== NEW MESSAGE ALERT =====
+            _english["new_message_alert"] = "New message received";
 
             // ===== TUNER CALIBRATION =====
             _english["tuner_locked"] = "locked";

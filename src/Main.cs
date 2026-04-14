@@ -2,7 +2,7 @@ using MelonLoader;
 using UnityEngine;
 using System.Collections;
 
-[assembly: MelonInfo(typeof(BlippoAccess.Main), "BlippoAccess", "1.0.0", "BlippoAccess Team")]
+[assembly: MelonInfo(typeof(BlippoAccess.Main), "BlippoAccess", "1.1.0", "BlippoAccess Team")]
 [assembly: MelonGame("Noble Robot", "Blippo+")]
 
 namespace BlippoAccess
@@ -14,7 +14,12 @@ namespace BlippoAccess
     {
         #region Fields
 
-        private bool _gameReady = false;
+        private static bool _gameReady = false;
+
+        /// <summary>
+        /// True once GameManager.instance has come up, so handlers can safely interact.
+        /// </summary>
+        public static bool IsGameReady => _gameReady;
 
         /// <summary>
         /// Debug mode - when true, logs all screenreader output and detailed game state.
@@ -54,7 +59,7 @@ namespace BlippoAccess
             UpdateHandlers();
         }
 
-        private bool CheckGameReady()
+        private static bool CheckGameReady()
         {
             if (_gameReady) return true;
 
@@ -72,6 +77,7 @@ namespace BlippoAccess
             MelonLogger.Msg($"Scene loaded: {sceneName}");
             DebugLogger.LogState($"Scene changed to: {sceneName}");
             _gameReady = false;
+            NewMessageAlertHandler.Reset();
         }
 
         public override void OnApplicationQuit()
@@ -173,6 +179,7 @@ namespace BlippoAccess
         {
             TunerCalibrationHandler.Update();
             CreditsHandler.Update();
+            MenuHandler.Update();
         }
 
         #endregion

@@ -1,15 +1,40 @@
 using HarmonyLib;
 using TMPro;
+using UnityEngine;
 
 namespace BlippoAccess
 {
     /// <summary>
     /// Announces menu navigation: submenu titles and focused menu button text.
+    /// Submenu titles are held briefly so they can be consolidated with the first focused
+    /// button (or dropped entirely if the button text echoes the title).
+    /// Button announcements are always queued (non-interrupting) so that ongoing speech
+    /// like a message body completes before the button is announced.
     /// </summary>
     public static class MenuHandler
     {
+        private const float PendingWindowSeconds = 0.5f;
+
         private static string _lastSubmenuTitle = "";
         private static string _lastButtonText = "";
+
+        private static string _pendingSubmenuTitle = null;
+        private static float _pendingSubmenuExpiresAt = 0f;
+
+        /// <summary>
+        /// Per-frame tick. Flushes any pending submenu title that aged out without a button
+        /// selection arriving to consolidate with.
+        /// </summary>
+        public static void Update()
+        {
+            if (_pendingSubmenuTitle != null && Time.realtimeSinceStartup >= _pendingSubmenuExpiresAt)
+            {
+                string title = _pendingSubmenuTitle;
+                _pendingSubmenuTitle = null;
+                ScreenReader.SayQueued(title);
+                DebugLogger.LogState($"Submenu (fallback): {title}");
+            }
+        }
 
         /// <summary>
         /// Reads the visible text from a MenuButton.
@@ -19,12 +44,9 @@ namespace BlippoAccess
         {
             if (button == null) return null;
 
-            // MenuButton sits alongside or contains a MenuElement with localizedText
-            // Try getting text from the button's TMP_Text components
             var texts = button.GetComponentsInChildren<TMP_Text>(true);
             if (texts == null || texts.Length == 0) return null;
 
-            // Build readable text from non-number, non-empty text fields
             string result = "";
             foreach (var text in texts)
             {
@@ -38,17 +60,31 @@ namespace BlippoAccess
             return string.IsNullOrEmpty(result) ? null : result;
         }
 
+        /// <summary>
+        /// True when the button text effectively repeats the submenu title (case/whitespace
+        /// insensitive), so announcing both would be redundant.
+        /// </summary>
+        private static bool IsSubmenuHeaderEcho(string title, string buttonText)
+        {
+            if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(buttonText)) return false;
+            string a = title.Trim().ToLowerInvariant();
+            string b = buttonText.Trim().ToLowerInvariant();
+            if (a.Length == 0 || b.Length == 0) return false;
+            return a == b || a.Contains(b) || b.Contains(a);
+        }
+
         [HarmonyPatch(typeof(Submenu), nameof(Submenu.Reveal))]
         public static class SubmenuRevealPatch
         {
             /// <summary>
-            /// Announces the submenu title when a new submenu is shown.
+            /// Captures the submenu title as pending. The title is spoken either consolidated
+            /// with the first focused button (MenuButtonSelectPatch) or alone after a short
+            /// fallback window (MenuHandler.Update).
             /// </summary>
             public static void Postfix(Submenu __instance)
             {
                 string title = __instance.title;
 
-                // Try localized text if title field is empty
                 if (string.IsNullOrEmpty(title) && __instance.menuTitleLocalizedText != null
                     && __instance.menuTitleLocalizedText.textField != null)
                 {
@@ -58,8 +94,9 @@ namespace BlippoAccess
                 if (string.IsNullOrEmpty(title) || title == _lastSubmenuTitle) return;
 
                 _lastSubmenuTitle = title;
-                ScreenReader.Say(title);
-                DebugLogger.LogState($"Submenu: {title}");
+                _pendingSubmenuTitle = title;
+                _pendingSubmenuExpiresAt = Time.realtimeSinceStartup + PendingWindowSeconds;
+                DebugLogger.LogState($"Submenu (pending): {title}");
             }
         }
 
@@ -67,23 +104,36 @@ namespace BlippoAccess
         public static class MenuButtonSelectPatch
         {
             /// <summary>
-            /// Announces the focused menu button text.
+            /// Announces the focused menu button text, consolidating any pending submenu title.
             /// </summary>
             public static void Postfix(MenuButton __instance)
             {
                 string text = GetButtonText(__instance);
                 if (string.IsNullOrEmpty(text)) return;
-                if (text == _lastButtonText) return;
 
+                bool hadPendingTitle = _pendingSubmenuTitle != null;
+
+                if (text == _lastButtonText && !hadPendingTitle) return;
                 _lastButtonText = text;
 
-                // Include button number for orientation
                 string number = __instance.numberText != null ? __instance.numberText.text : "";
                 string announcement = string.IsNullOrEmpty(number)
                     ? text
                     : $"{number}, {text}";
 
-                ScreenReader.Say(announcement);
+                if (hadPendingTitle)
+                {
+                    string title = _pendingSubmenuTitle;
+                    _pendingSubmenuTitle = null;
+
+                    if (!IsSubmenuHeaderEcho(title, text))
+                    {
+                        announcement = $"{title}. {announcement}";
+                    }
+                    // Echo case: drop the title, speak only the button.
+                }
+
+                ScreenReader.SayQueued(announcement);
                 DebugLogger.Log(LogCategory.Handler, "MenuHandler", $"Button: {announcement}");
             }
         }

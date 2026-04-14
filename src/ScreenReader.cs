@@ -65,6 +65,10 @@ namespace BlippoAccess
         private static string[] _currentLines;
         private static int _lineIndex = -1;
 
+        private const int DuplicateWindowMs = 450;
+        private static string _lastSpokenText = null;
+        private static int _lastSpokenTick = 0;
+
         #endregion
 
         #region Public Methods
@@ -123,6 +127,16 @@ namespace BlippoAccess
         public static void Say(string text, bool interrupt, SayPriority priority)
         {
             if (string.IsNullOrEmpty(text)) return;
+
+            // Drop identical text within the dedup window so duplicates don't reach Tolk or history.
+            int now = Environment.TickCount;
+            if (string.Equals(text, _lastSpokenText, StringComparison.Ordinal)
+                && unchecked(now - _lastSpokenTick) < DuplicateWindowMs)
+            {
+                return;
+            }
+            _lastSpokenText = text;
+            _lastSpokenTick = now;
 
             DebugLogger.LogScreenReader(text);
 

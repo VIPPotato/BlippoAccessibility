@@ -7,6 +7,8 @@ An accessibility mod for [Blippo+](https://store.steampowered.com/app/3323850/Bl
 - Screen change announcements
 - Menu navigation and button reading
 - Program Guide channel and episode info
+- Channel change announcements on the broadcast screen
+- New message arrival alerts
 - Message reading with line-by-line support
 - Femtofax message reading
 - Video caption reading
@@ -54,6 +56,13 @@ dotnet build BlippoAccess.csproj
 ```
 
 The built DLL is automatically copied to the Blippo+ Mods folder.
+
+## Acknowledgments
+
+Several polish ideas in this release (speech deduplication window, menu title/button
+consolidation, reactive broadcast and new-message handlers) were inspired by
+[VIPPotato/BlippoAccess](https://github.com/VIPPotato/BlippoAccess), a parallel
+accessibility mod for Blippo+. Thanks to VIPPotato for graciously allowing the reuse.
 
 ## License
 
