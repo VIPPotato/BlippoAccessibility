@@ -13,6 +13,7 @@ namespace BlippoAccess
         internal static void Reset()
         {
             _lastAnnounced = (SystemScreen.Type)(-1);
+            CreditsHandler.Reset();
             MenuHandler.Reset();
             ClearScreenState();
         }
@@ -21,7 +22,6 @@ namespace BlippoAccess
         {
             ScreenReader.ResetContext();
             TunerCalibrationHandler.Reset();
-            CreditsHandler.Reset();
         }
 
         /// <summary>
@@ -53,6 +53,9 @@ namespace BlippoAccess
             public static void Postfix(SystemScreen.Type __0)
             {
                 HookLedger.MarkFired(typeof(ChangeSystemScreenPatch));
+                // The old roll can remain active until the midpoint, even on a retune
+                // that requests BROADCAST_DISPLAY again.
+                CreditsHandler.OnScreenRequested(__0);
                 if (__0 == _lastAnnounced) return;
 
                 _lastAnnounced = __0;

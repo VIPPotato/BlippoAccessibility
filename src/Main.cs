@@ -86,6 +86,7 @@ namespace BlippoAccess
             _gameReady = false;
             ReviewInput.Reset();
             MenuValueReader.Reset();
+            PointerHandler.Reset();
             ScreenHandler.Reset();
             NewMessageAlertHandler.Reset();
         }
@@ -109,7 +110,10 @@ namespace BlippoAccess
             var review = ReviewInput.ReadPress();
             if (!Application.isFocused) return false;
             if (review == KeyCode.UpArrow || review == KeyCode.DownArrow)
+            {
+                CreditsHandler.PrepareReview();
                 MenuHandler.PrepareReview();
+            }
             if (review == KeyCode.UpArrow)
             {
                 DebugLogger.LogInput("Ctrl+Up", "Previous line");
@@ -177,8 +181,14 @@ namespace BlippoAccess
 
             if (Input.GetKeyDown(KeyCode.F6))
             {
-                if (Credits.creditsActive)
+                if (CreditsHandler.IsActive)
                 {
+                    // A signal modal covers both the roll and any broadcast underneath it.
+                    if (SignalLoss.up)
+                    {
+                        ScreenReader.SayRequested(Loc.Get("current_screen", ScreenHandler.GetScreenName(SystemScreen.Type.SIGNAL_LOSS)));
+                        return true;
+                    }
                     DebugLogger.LogInput("F6", "Read credits section");
                     CreditsHandler.ReadCurrentSection();
                 }
@@ -216,7 +226,10 @@ namespace BlippoAccess
 
         private void AnnounceCurrentScreen()
         {
-            string name = ScreenHandler.GetScreenName(GameManager.currentSystemScreen);
+            var screen = GameManager.currentSystemScreen;
+            if (CreditsHandler.IsActive)
+                screen = SignalLoss.up ? SystemScreen.Type.SIGNAL_LOSS : SystemScreen.Type.CREDITS;
+            string name = ScreenHandler.GetScreenName(screen);
             ScreenReader.Say(Loc.Get("current_screen", name));
         }
 

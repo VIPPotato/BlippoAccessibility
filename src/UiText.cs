@@ -4,6 +4,35 @@ namespace BlippoAccess
 {
     internal static class UiText
     {
+        /// <summary>
+        /// Removes TextMeshPro markup while preserving line breaks, so a caller that treats
+        /// lines as list items can still split on them.
+        /// </summary>
+        /// <remarks>
+        /// Needed as a separate step from <see cref="Clean"/> because the game wraps casing
+        /// markup around a whole multi-line list: a <c>&lt;uppercase&gt;</c> opened on one line
+        /// is closed on a later one. Splitting into lines first would leave tag fragments
+        /// attached to the names, and a tag inside a surname would split the surname in two.
+        /// </remarks>
+        public static string StripMarkup(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+
+            var builder = new StringBuilder(value.Length);
+            bool insideTag = false;
+
+            foreach (char c in value)
+            {
+                if (c == '<') { insideTag = true; continue; }
+                if (c == '>') { insideTag = false; continue; }
+                if (insideTag) continue;
+
+                builder.Append(c);
+            }
+
+            return builder.ToString();
+        }
+
         // Remove TMP styling but keep the native label's text, including accents.
         internal static string Clean(string value)
         {

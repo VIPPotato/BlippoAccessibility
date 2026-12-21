@@ -201,6 +201,32 @@ namespace BlippoAccess
 
             // ===== CREDITS =====
             _english["credits_section"] = "Credits";
+            _english["credits_unavailable"] = "Credits are not on screen";
+            _english["credits_not_ready"] = "Credits are not ready to read yet";
+            _english["credits_section_empty"] = "{0}, no entries";
+            _english["credits_entry"] = "{0}, {1}";
+            _english["credits_logo"] = "{0} logo";
+
+            // ===== VIRTUAL REMOTE =====
+            _english["pointer_focus"] = "Pointer on {0}";
+            _english["pointer_focus_unavailable"] = "{0}, unavailable";
+            _english["pointer_channel_up"] = "Channel up";
+            _english["pointer_channel_down"] = "Channel down";
+            _english["pointer_captions"] = "Closed captions";
+            _english["pointer_info_panel"] = "Info panel";
+            _english["pointer_low_data"] = "Low data mode";
+            _english["pointer_guide"] = "Program guide";
+            _english["pointer_control_menu"] = "Control menu";
+            _english["pointer_messages"] = "Messages";
+            _english["pointer_credits"] = "Credits";
+            _english["pointer_tuner"] = "Tuner calibration";
+            _english["pointer_packette"] = "Packette load";
+            _english["pointer_broadcast"] = "Broadcast";
+            _english["pointer_return"] = "Return to previous screen";
+            _english["pointer_next_chapter"] = "Next chapter";
+            _english["pointer_previous_chapter"] = "Previous chapter";
+            _english["pointer_rewind"] = "Rewind";
+            _english["pointer_fast_forward"] = "Fast forward";
 
             // ===== MESSAGES =====
             _english["message_subject"] = "Subject: {0}";
