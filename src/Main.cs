@@ -112,6 +112,7 @@ namespace BlippoAccess
             if (review == KeyCode.UpArrow || review == KeyCode.DownArrow)
             {
                 CreditsHandler.PrepareReview();
+                PacketteHandler.PrepareReview();
                 MenuHandler.PrepareReview();
             }
             if (review == KeyCode.UpArrow)
@@ -209,6 +210,7 @@ namespace BlippoAccess
 
         private void UpdateHandlers()
         {
+            PacketteHandler.Update();
             TunerCalibrationHandler.Update();
             CreditsHandler.Update();
             MenuHandler.Update();
@@ -229,8 +231,9 @@ namespace BlippoAccess
             var screen = GameManager.currentSystemScreen;
             if (CreditsHandler.IsActive)
                 screen = SignalLoss.up ? SystemScreen.Type.SIGNAL_LOSS : SystemScreen.Type.CREDITS;
-            string name = ScreenHandler.GetScreenName(screen);
-            ScreenReader.Say(Loc.Get("current_screen", name));
+            string line = Loc.Get("current_screen", ScreenHandler.GetScreenName(screen));
+            string detail = PacketteReadouts.Read(screen);
+            ScreenReader.SayRequested(detail == null ? line : Loc.Get("current_screen_detail", line, detail));
         }
 
         #endregion
