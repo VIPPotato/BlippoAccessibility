@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using NobleRobot;
+
+namespace BlippoAccess
+{
+    internal static class LocTranslations
+    {
+        // Each row supplies the three selectable game languages other than English.
+        private static readonly Dictionary<string, (string Es, string PtBr, string ZhHans)> ByKey = new()
+        {
+            ["mod_loaded"] = ("BlippoAccess cargado. Pulsa F1 para obtener ayuda.", "BlippoAccess carregado. Pressione F1 para ouvir a ajuda.", "BlippoAccess 已加载。按 F1 获取帮助。"),
+            ["help_keys"] = ("F1, ayuda. F2, pantalla actual. F5, repetir. F3 y F4, retroceder y avanzar en el historial. F6, tiempo transcurrido en la emisión o leer la sección de créditos. Control con flecha arriba o abajo, leer línea por línea. F12, modo de depuración.", "F1, ajuda. F2, tela atual. F5, repetir. F3 e F4, voltar e avançar no histórico. F6, tempo decorrido na transmissão ou leitura da seção dos créditos. Ctrl com a seta para cima ou para baixo, leitura linha por linha. F12, modo de depuração.", "F1 帮助。F2 当前界面。F5 重复上一条。F3 和 F4 在历史记录中向前或向后浏览。F6 播报节目已播放的时间，或朗读当前演职员表章节。Ctrl 加上、下方向键逐行查看。F12 调试模式。"),
+            ["current_screen"] = ("Pantalla actual: {0}", "Tela atual: {0}", "当前界面：{0}"),
+            ["history_end"] = ("Fin del historial", "Fim do histórico", "已到历史记录末尾"),
+            ["line_no_text"] = ("No hay texto para leer", "Não há texto para ler", "没有可读文本"),
+            ["line_number"] = ("Línea {0} de {1}", "Linha {0} de {1}", "第 {0} 行，共 {1} 行"),
+            ["line_end"] = ("Fin del texto", "Fim do texto", "已到文本末尾"),
+            ["line_start"] = ("Inicio del texto", "Início do texto", "已到文本开头"),
+            ["screen_control_menu"] = ("Menú de control", "Menu de controle", "控制菜单"),
+            ["screen_messages"] = ("Mensajes", "Mensagens", "邮件"),
+            ["screen_tuner"] = ("Calibración del sintonizador", "Calibração do sintonizador", "调谐器校准"),
+            ["screen_packette"] = ("Cargar Packette", "Carregar Packette", "加载 Packette"),
+            ["screen_credits"] = ("Créditos", "Créditos", "演职员表"),
+            ["screen_guide"] = ("Guía de programación", "Guia de programação", "节目指南"),
+            ["screen_broadcast"] = ("Emisión", "Transmissão", "节目播放"),
+            ["screen_femtofax"] = ("Femtofax", "Femtofax", "Femtofax"),
+            ["screen_signal_loss"] = ("Señal perdida", "Sinal perdido", "信号已丢失"),
+            ["guide_channel"] = ("Canal {0}", "Canal {0}", "频道 {0}"),
+            ["guide_rated"] = ("Clasificación: {0}", "Classificação: {0}", "分级：{0}"),
+            ["packette_scan_complete"] = ("Búsqueda completada", "Busca concluída", "扫描完成"),
+            ["packette_nav_hint"] = ("Pulsa Retroceso para empezar a navegar por la guía de programación.", "Pressione Backspace para começar a navegar pelo guia de programação.", "按退格键开始浏览节目指南。"),
+            ["signal_warning"] = ("Aviso de señal", "Aviso de sinal", "信号警告"),
+            ["signal_prompt"] = ("Pérdida de señal", "Perda de sinal", "信号丢失"),
+            ["signal_force"] = ("Señal perdida", "Sinal perdido", "信号已丢失"),
+            ["femtofax_rating"] = ("Valoración: {0}", "Avaliação: {0}", "评分：{0}"),
+            ["broadcast_elapsed"] = ("{0} de {1} segundos, {2} por ciento", "{0} de {1} segundos, {2} por cento", "已播放 {0} 秒，共 {1} 秒，进度百分之 {2}"),
+            ["broadcast_channel"] = ("Canal {0}, {1}", "Canal {0}, {1}", "频道 {0}，{1}"),
+            ["broadcast_channel_number"] = ("Canal {0}", "Canal {0}", "频道 {0}"),
+            ["new_message_alert"] = ("Nuevo mensaje recibido", "Nova mensagem recebida", "收到新邮件"),
+            ["tuner_locked"] = ("fijado", "travado", "已锁定"),
+            ["tuner_unlocked"] = ("sin fijar", "destravado", "未锁定"),
+            ["tuner_all_tuned"] = ("Todas las frecuencias están fijadas", "Todas as frequências estão travadas", "所有频率均已锁定"),
+            ["credits_section"] = ("Créditos", "Créditos", "演职员表"),
+            ["message_subject"] = ("Asunto: {0}", "Assunto: {0}", "主题：{0}"),
+        };
+
+        internal static string Get(Language language, string key)
+        {
+            if (!ByKey.TryGetValue(key, out var text)) return null;
+            return language switch
+            {
+                Language.EUROPEAN_SPANISH => text.Es,
+                Language.BRAZILIAN_PORTUGUESE => text.PtBr,
+                Language.CHINESE_SIMPLIFIED => text.ZhHans,
+                _ => null
+            };
+        }
+    }
+}

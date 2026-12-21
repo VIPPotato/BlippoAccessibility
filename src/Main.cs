@@ -82,6 +82,7 @@ namespace BlippoAccess
 
         public override void OnApplicationQuit()
         {
+            Loc.Shutdown();
             ScreenReader.Shutdown();
         }
 
