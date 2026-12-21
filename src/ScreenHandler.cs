@@ -16,6 +16,7 @@ namespace BlippoAccess
             CreditsHandler.Reset();
             GuideHandler.ResetBroadcastReview();
             MenuHandler.Reset();
+            SignalLossHandler.Reset();
             ClearScreenState();
         }
 
@@ -26,6 +27,7 @@ namespace BlippoAccess
             FemtofaxHandler.Reset();
             PacketteHandler.Reset();
             TunerCalibrationHandler.Reset();
+            ReceiverReadouts.Reset();
             CaptionHandler.Reset();
             BroadcastStatusHandler.Reset();
             GuideHandler.Reset();
@@ -68,6 +70,13 @@ namespace BlippoAccess
                 _lastAnnounced = __0;
                 if (__0 != SystemScreen.Type.CONTROL_MENU) MenuHandler.Reset();
                 ClearScreenState();
+
+                // FORCE opens the prompt before requesting the full-screen effect.
+                if (__0 == SystemScreen.Type.SIGNAL_LOSS && SignalLoss.up)
+                {
+                    SignalLossHandler.RestoreReview();
+                    return;
+                }
 
                 string name = GetScreenName(__0);
                 ScreenReader.SayHigh(name);
