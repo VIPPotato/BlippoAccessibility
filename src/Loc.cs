@@ -131,6 +131,7 @@ namespace BlippoAccess
             _english["mod_loaded"] = "BlippoAccess loaded. F1 for help.";
             _english["help_keys"] = "F1 Help. F2 Current screen. F5 Repeat. F3 and F4 History back and forward. F6 Elapsed time on broadcast, or read credits section. Control Up and Down for line by line. F11 Hook diagnostics. F12 Debug mode.";
             _english["current_screen"] = "Current screen: {0}";
+            _english["current_screen_detail"] = "{0}. {1}";
 
             // ===== HOOK DIAGNOSTICS =====
             _english["diag_summary"] = "Hook status. Called: {0}. No recorded call: {1}. Failed checks: {2}.";
@@ -184,7 +185,14 @@ namespace BlippoAccess
             _english["signal_force"] = "Signal Lost";
 
             // ===== FEMTOFAX =====
+            _english["femtofax_welcome"] = "Welcome screen";
+            _english["femtofax_program_list"] = "Program list";
+            _english["femtofax_program_preview"] = "Program preview";
+            _english["femtofax_message_position"] = "Message {0} of {1}";
+            _english["femtofax_message_open"] = "Message open";
             _english["femtofax_rating"] = "Rating: {0}";
+            _english["femtofax_one_star"] = "Rating: 1 star";
+            _english["femtofax_multiple_stars"] = "Rating: {0} stars";
 
             // ===== BROADCAST =====
             _english["broadcast_elapsed"] = "{0} of {1} seconds, {2} percent";
@@ -230,6 +238,10 @@ namespace BlippoAccess
 
             // ===== MESSAGES =====
             _english["message_subject"] = "Subject: {0}";
+            _english["message_unread"] = "{0}, unread";
+            _english["message_page_position"] = "Page {0} of {1}";
+            _english["message_inbox_summary"] = "Inbox: {0} total, {1} unread";
+            _english["message_inbox_summary_page"] = "Inbox: {0} total, {1} unread. {2}";
         }
 
         #endregion

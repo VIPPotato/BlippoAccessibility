@@ -21,6 +21,8 @@ namespace BlippoAccess
         private static void ClearScreenState()
         {
             ScreenReader.ResetContext();
+            MenuHandler.ResetInbox();
+            FemtofaxHandler.Reset();
             TunerCalibrationHandler.Reset();
         }
 
