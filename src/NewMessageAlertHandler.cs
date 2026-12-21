@@ -34,6 +34,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix()
             {
+                HookLedger.MarkFired(typeof(SendMessagePatch));
                 if (!Main.IsGameReady) return;
 
                 float now = Time.realtimeSinceStartup;

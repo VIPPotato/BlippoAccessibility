@@ -97,6 +97,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(TunerProperty __0)
             {
+                HookLedger.MarkFired(typeof(SetBarTextPatch));
                 AnnouncePropertyChange(__0);
             }
         }
@@ -109,6 +110,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(bool __result)
             {
+                HookLedger.MarkFired(typeof(CheckIfTunedPatch));
                 if (__result && !_wasTuned)
                 {
                     _wasTuned = true;

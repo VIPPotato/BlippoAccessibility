@@ -18,6 +18,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(FemtofaxProgramFrame __instance)
             {
+                HookLedger.MarkFired(typeof(MessageIndexChangedPatch));
                 // Read message from cachedText (textField is empty due to typewriter)
                 string messageText = null;
                 if (__instance.messageText != null)
@@ -64,6 +65,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(FemtofaxProgramFrame __instance)
             {
+                HookLedger.MarkFired(typeof(FrameOnEnablePatch));
                 // Read subject
                 string subject = null;
                 if (__instance.subjectText != null && __instance.subjectText.textField != null)
@@ -103,6 +105,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(FemtofaxProgramButton __instance)
             {
+                HookLedger.MarkFired(typeof(ProgramButtonSelectPatch));
                 if (__instance == null) return;
 
                 string text = null;

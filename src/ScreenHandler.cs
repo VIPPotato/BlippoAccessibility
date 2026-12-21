@@ -38,6 +38,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(SystemScreen.Type __0)
             {
+                HookLedger.MarkFired(typeof(ChangeSystemScreenPatch));
                 if (__0 == _lastAnnounced) return;
 
                 _lastAnnounced = __0;

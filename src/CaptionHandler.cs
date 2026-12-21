@@ -19,6 +19,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(VideoCaptions __instance)
             {
+                HookLedger.MarkFired(typeof(SetTextPatch));
                 if (__instance.textField == null) return;
 
                 string text = __instance.textField.text;

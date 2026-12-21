@@ -4,6 +4,8 @@ using System.Collections;
 
 [assembly: MelonInfo(typeof(BlippoAccess.Main), "BlippoAccess", "1.1.0", "BlippoAccess Team")]
 [assembly: MelonGame("Noble Robot", "Blippo+")]
+// ModPatcher applies each class independently instead of the loader's PatchAll.
+[assembly: HarmonyDontPatchAll]
 
 namespace BlippoAccess
 {
@@ -35,8 +37,11 @@ namespace BlippoAccess
         {
             ScreenReader.Initialize();
             Loc.Initialize();
+            ModPatcher.ApplyAll(HarmonyInstance);
+            HookLedger.ResolveReflectionTargets();
+            int failedChecks = HookLedger.Report("load", out _);
             InitializeHandlers();
-            MelonCoroutines.Start(AnnounceStartupDelayed());
+            MelonCoroutines.Start(AnnounceStartupDelayed(failedChecks));
         }
 
         private void InitializeHandlers()
@@ -44,10 +49,12 @@ namespace BlippoAccess
             // Create handler instances here
         }
 
-        private IEnumerator AnnounceStartupDelayed()
+        private IEnumerator AnnounceStartupDelayed(int failedChecks)
         {
             yield return new WaitForSeconds(1f);
             ScreenReader.Say(Loc.Get("mod_loaded"));
+            if (failedChecks > 0)
+                ScreenReader.SayQueued(Loc.Get("diag_startup_warning", failedChecks));
         }
 
         public override void OnUpdate()
@@ -106,6 +113,14 @@ namespace BlippoAccess
             {
                 DebugLogger.LogInput("Ctrl+Down", "Next line");
                 ScreenReader.NextLine();
+                return true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.F11))
+            {
+                DebugLogger.LogInput("F11", "Hook diagnostics");
+                HookLedger.Report("F11", out string summary);
+                ScreenReader.SayQueued(summary);
                 return true;
             }
 

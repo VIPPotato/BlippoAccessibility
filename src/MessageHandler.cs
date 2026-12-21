@@ -18,6 +18,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Prefix(MessageDisplay __instance)
             {
+                HookLedger.MarkFired(typeof(MessageRevealPatch));
                 string subject = GetNoteText(__instance.subjectNote);
                 string body = GetNoteText(__instance.bodyNote);
 
