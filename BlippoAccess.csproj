@@ -66,8 +66,16 @@
     </Reference>
   </ItemGroup>
 
-  <!-- Game Assembly -->
+  <!-- Game Assemblies -->
   <ItemGroup>
+    <Reference Include="Assembly-CSharp-firstpass">
+      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Blippo+\Blippo+_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Rewired_Core">
+      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Blippo+\Blippo+_Data\Managed\Rewired_Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Assembly-CSharp">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Blippo+\Blippo+_Data\Managed\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>

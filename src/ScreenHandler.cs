@@ -10,6 +10,19 @@ namespace BlippoAccess
     {
         private static SystemScreen.Type _lastAnnounced = (SystemScreen.Type)(-1);
 
+        internal static void Reset()
+        {
+            _lastAnnounced = (SystemScreen.Type)(-1);
+            ClearScreenState();
+        }
+
+        private static void ClearScreenState()
+        {
+            ScreenReader.ResetContext();
+            TunerCalibrationHandler.Reset();
+            CreditsHandler.Reset();
+        }
+
         /// <summary>
         /// Returns a readable name for the screen type.
         /// </summary>
@@ -41,10 +54,7 @@ namespace BlippoAccess
                 if (__0 == _lastAnnounced) return;
 
                 _lastAnnounced = __0;
-
-                // Reset handler state on screen change
-                TunerCalibrationHandler.Reset();
-                CreditsHandler.Reset();
+                ClearScreenState();
 
                 string name = GetScreenName(__0);
                 ScreenReader.SayHigh(name);
