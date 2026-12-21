@@ -3,26 +3,41 @@ using HarmonyLib;
 namespace BlippoAccess
 {
     /// <summary>
-    /// Announces tooltips shown by GuideButton and GridItem elements.
+    /// Announces focused GuideButton labels and native tooltips.
     /// Hooks into GameManager.EnableTooltip and GuideButton.OnSelect.
     /// </summary>
     public static class TooltipHandler
     {
         private static string _lastTooltip = "";
 
+        internal static string Label(GuideButton button)
+        {
+            if (button == null || !button.isActiveAndEnabled) return "";
+            var label = button.GetComponent<NobleRobot.LocalizedTextControllerAppend>();
+            string text = label != null && label.textField != null
+                ? UiText.Clean(label.textField.text) : "";
+            if (text.Length == 0 && ProgramGuide.instance != null && button.button != null
+                && button.button == ProgramGuide.instance.returnToBroadcastButton)
+                return Loc.Get("guide_return");
+            if (text.Length == 0 && button.localizedStringObject != null)
+            {
+                try { text = UiText.Clean(button.localizedStringObject.displayString); }
+                catch (System.Exception ex) { DebugLogger.LogState("Guide button label: " + ex.Message); }
+            }
+            return text.Length == 0 ? UiText.Clean(button.name) : text;
+        }
+
         [HarmonyPatch(typeof(GuideButton), "OnSelect")]
         public static class GuideButtonSelectPatch
         {
             /// <summary>
-            /// Announces the tooltip text when a GuideButton is selected, if tooltips are enabled.
+            /// Reads the selected control's own label even when tooltips are disabled.
             /// </summary>
             public static void Postfix(GuideButton __instance)
             {
                 HookLedger.MarkFired(typeof(GuideButtonSelectPatch));
-                if (!ViewerData_v1.current.showTooltips) return;
-                if (GameManager.instance == null) return;
-
-                AnnounceCurrentTooltip();
+                string text = Label(__instance);
+                if (text.Length != 0) ScreenReader.SayQueued(text);
             }
         }
 
