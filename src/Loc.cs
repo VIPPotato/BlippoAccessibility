@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Globalization;
+using MelonLoader;
+using NobleRobot;
 
 namespace BlippoAccess
 {
@@ -11,9 +14,12 @@ namespace BlippoAccess
         #region Fields
 
         private static bool _initialized = false;
-        private static string _currentLang = "en";
+        private static Language _currentLanguage = Language.AMERICAN_ENGLISH;
+        private static CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
+        private static Signal _languageChanges;
 
         private static readonly Dictionary<string, string> _english = new();
+        private static readonly HashSet<string> _warnedFallbacks = new();
 
         #endregion
 
@@ -24,19 +30,55 @@ namespace BlippoAccess
         /// </summary>
         public static void Initialize()
         {
-            InitializeStrings();
+            if (!_initialized)
+            {
+                InitializeStrings();
+                _initialized = true;
+            }
+
+            var signal = LanguageUtility.onLanguageChange;
+            if (_languageChanges != signal)
+            {
+                _languageChanges?.Remove(RefreshLanguage);
+                _languageChanges = signal;
+                _languageChanges?.Add(RefreshLanguage);
+            }
             RefreshLanguage();
-            _initialized = true;
+        }
+
+        internal static void Shutdown()
+        {
+            _languageChanges?.Remove(RefreshLanguage);
+            _languageChanges = null;
         }
 
         /// <summary>
-        /// Refreshes language based on game setting.
-        /// Call when player changes language.
+        /// Follows the language the game has already applied, without changing its settings.
         /// </summary>
         public static void RefreshLanguage()
         {
-            // TODO: Detect game language once analyzed in Phase 1
-            _currentLang = "en";
+            var language = ViewerData_v1.current is null ? Language.AMERICAN_ENGLISH : LanguageUtility.currentLanguage;
+            string culture = language switch
+            {
+                Language.AMERICAN_ENGLISH => "en-US",
+                Language.BRAZILIAN_PORTUGUESE => "pt-BR",
+                Language.CHINESE_SIMPLIFIED => "zh-CN",
+                Language.EUROPEAN_SPANISH => "es-ES",
+                _ => null
+            };
+            if (culture == null)
+            {
+                WarnOnce("locale:" + (int)language, $"Unsupported game language {language}; using English accessibility text.");
+                language = Language.AMERICAN_ENGLISH;
+                culture = "en-US";
+            }
+
+            // The game can fire this signal twice for a single Settings selection.
+            if (_currentLanguage == language) return;
+            _currentLanguage = language;
+            _culture = CultureInfo.GetCultureInfo(culture);
+            // Discard review text from the old locale without touching spoken history.
+            ScreenReader.SetReadableText(null);
         }
 
         /// <summary>
@@ -46,11 +88,13 @@ namespace BlippoAccess
         {
             if (!_initialized) Initialize();
 
-            if (_english.TryGetValue(key, out string value))
-                return value;
+            if (!_english.TryGetValue(key, out string english)) return key;
+            if (_currentLanguage == Language.AMERICAN_ENGLISH) return english;
 
-            // Fallback: key itself (helps debugging)
-            return key;
+            string translation = LocTranslations.Get(_currentLanguage, key);
+            if (!string.IsNullOrWhiteSpace(translation)) return translation;
+            WarnOnce(_culture.Name + ":" + key, $"Missing accessibility translation {_culture.Name}: {key}; using English.");
+            return english;
         }
 
         /// <summary>
@@ -61,7 +105,7 @@ namespace BlippoAccess
             string template = Get(key);
             try
             {
-                return string.Format(template, args);
+                return string.Format(_culture, template, args);
             }
             catch
             {
@@ -73,8 +117,13 @@ namespace BlippoAccess
 
         #region Private Methods
 
+        private static void WarnOnce(string id, string message)
+        {
+            if (_warnedFallbacks.Add(id)) MelonLogger.Warning(message);
+        }
+
         /// <summary>
-        /// All mod strings defined here.
+        /// English strings, also used as the fallback for translated text.
         /// </summary>
         private static void InitializeStrings()
         {
