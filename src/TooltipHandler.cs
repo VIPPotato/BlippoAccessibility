@@ -18,6 +18,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(GuideButton __instance)
             {
+                HookLedger.MarkFired(typeof(GuideButtonSelectPatch));
                 if (!ViewerData_v1.current.showTooltips) return;
                 if (GameManager.instance == null) return;
 
@@ -33,6 +34,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(bool __0)
             {
+                HookLedger.MarkFired(typeof(EnableTooltipPatch));
                 if (!__0) return;
 
                 AnnounceCurrentTooltip();

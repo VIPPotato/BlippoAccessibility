@@ -83,6 +83,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(Submenu __instance)
             {
+                HookLedger.MarkFired(typeof(SubmenuRevealPatch));
                 string title = __instance.title;
 
                 if (string.IsNullOrEmpty(title) && __instance.menuTitleLocalizedText != null
@@ -108,6 +109,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(MenuButton __instance)
             {
+                HookLedger.MarkFired(typeof(MenuButtonSelectPatch));
                 string text = GetButtonText(__instance);
                 if (string.IsNullOrEmpty(text)) return;
 

@@ -99,6 +99,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(ChannelGuideInfoBlock __instance)
             {
+                HookLedger.MarkFired(typeof(PopulateChannelPatch));
                 ResolveFields();
 
                 string channelNum = ReadField(_fiChannelNumber, __instance);
@@ -134,6 +135,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(ChannelGuideInfoBlock __instance)
             {
+                HookLedger.MarkFired(typeof(PopulateEpisodePatch));
                 ResolveFields();
 
                 string channelName = ReadField(_fiChannelName, __instance);

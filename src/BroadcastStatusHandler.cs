@@ -25,6 +25,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(ChannelObject __0)
             {
+                HookLedger.MarkFired(typeof(ChangeChannelPatch));
                 if (GameManager.currentSystemScreen != SystemScreen.Type.BROADCAST_DISPLAY) return;
                 if (__0 == null) return;
 

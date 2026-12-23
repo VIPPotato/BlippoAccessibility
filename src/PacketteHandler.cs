@@ -30,6 +30,7 @@ namespace BlippoAccess
         {
             public static void Postfix(PacketteLoad __instance)
             {
+                HookLedger.MarkFired(typeof(Step1Patch));
                 string text = GetStatusText(__instance);
                 if (!string.IsNullOrEmpty(text))
                     ScreenReader.Say(text);
@@ -42,6 +43,7 @@ namespace BlippoAccess
         {
             public static void Postfix(PacketteLoad __instance)
             {
+                HookLedger.MarkFired(typeof(Step2Patch));
                 string text = GetStatusText(__instance);
                 string filename = __instance.packetteFilename != null
                     ? __instance.packetteFilename.text
@@ -64,6 +66,7 @@ namespace BlippoAccess
         {
             public static void Postfix(PacketteLoad __instance)
             {
+                HookLedger.MarkFired(typeof(Step3Patch));
                 string text = GetStatusText(__instance);
                 if (!string.IsNullOrEmpty(text))
                     ScreenReader.Say(text);
@@ -76,6 +79,7 @@ namespace BlippoAccess
         {
             public static void Postfix(PacketteLoad __instance)
             {
+                HookLedger.MarkFired(typeof(Step4Patch));
                 // Step4 starts a coroutine, so text may not be set yet.
                 // We announce the step name directly.
                 ScreenReader.Say(Loc.Get("packette_scan_complete"));
@@ -92,6 +96,7 @@ namespace BlippoAccess
         {
             public static void Postfix()
             {
+                HookLedger.MarkFired(typeof(InitializePackettePatch));
                 MelonCoroutines.Start(AnnounceNavigationHint());
             }
 

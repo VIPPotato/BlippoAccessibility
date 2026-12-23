@@ -16,6 +16,7 @@ namespace BlippoAccess
             /// </summary>
             public static void Postfix(SignalLoss __instance, SignalLoss.ModalType type)
             {
+                HookLedger.MarkFired(typeof(InvokeModalPatch));
                 string messageText = null;
                 if (__instance.message != null && __instance.message.textField != null)
                     messageText = __instance.message.textField.text;
