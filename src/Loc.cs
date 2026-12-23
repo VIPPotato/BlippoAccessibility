@@ -139,6 +139,7 @@ namespace BlippoAccess
 
             // ===== HISTORY & LINE NAVIGATION =====
             _english["history_end"] = "End of history";
+            _english["history_empty"] = "No announcements yet";
             _english["line_no_text"] = "No text to read";
             _english["line_number"] = "Line {0} of {1}";
             _english["line_end"] = "End of text";

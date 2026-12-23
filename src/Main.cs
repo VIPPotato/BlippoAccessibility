@@ -84,6 +84,8 @@ namespace BlippoAccess
             MelonLogger.Msg($"Scene loaded: {sceneName}");
             DebugLogger.LogState($"Scene changed to: {sceneName}");
             _gameReady = false;
+            ReviewInput.Reset();
+            ScreenHandler.Reset();
             NewMessageAlertHandler.Reset();
         }
 
@@ -103,14 +105,15 @@ namespace BlippoAccess
         private bool ProcessHotkeys()
         {
             // Ctrl+Up/Down: line-by-line navigation
-            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            if (ctrl && Input.GetKeyDown(KeyCode.UpArrow))
+            var review = ReviewInput.ReadPress();
+            if (!Application.isFocused) return false;
+            if (review == KeyCode.UpArrow)
             {
                 DebugLogger.LogInput("Ctrl+Up", "Previous line");
                 ScreenReader.PreviousLine();
                 return true;
             }
-            if (ctrl && Input.GetKeyDown(KeyCode.DownArrow))
+            if (review == KeyCode.DownArrow)
             {
                 DebugLogger.LogInput("Ctrl+Down", "Next line");
                 ScreenReader.NextLine();

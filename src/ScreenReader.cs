@@ -63,6 +63,7 @@ namespace BlippoAccess
         private static int _historyIndex = -1;
 
         private static string[] _currentLines;
+        private static Func<bool> _reviewOwnerActive;
         private static int _lineIndex = -1;
 
         private const int DuplicateWindowMs = 450;
@@ -232,12 +233,19 @@ namespace BlippoAccess
             _historyIndex = _history.Count;
         }
 
+        private static bool HasHistory()
+        {
+            if (_history.Count != 0) return true;
+            OutputDirect(Loc.Get("history_empty"));
+            return false;
+        }
+
         /// <summary>
         /// Repeats the most recent announcement. (F5)
         /// </summary>
         public static void RepeatLast()
         {
-            if (_history.Count == 0) return;
+            if (!HasHistory()) return;
 
             _historyIndex = _history.Count - 1;
             OutputDirect(_history[_historyIndex]);
@@ -248,7 +256,7 @@ namespace BlippoAccess
         /// </summary>
         public static void HistoryBack()
         {
-            if (_history.Count == 0) return;
+            if (!HasHistory()) return;
 
             // First press from live: go to most recent
             if (_historyIndex >= _history.Count)
@@ -264,7 +272,7 @@ namespace BlippoAccess
         /// </summary>
         public static void HistoryForward()
         {
-            if (_history.Count == 0) return;
+            if (!HasHistory()) return;
 
             if (_historyIndex < _history.Count - 1)
             {
@@ -281,19 +289,37 @@ namespace BlippoAccess
 
         #region Line-by-Line
 
+        // History is global; the current page and its echo filter are not.
+        internal static void ResetContext()
+        {
+            SetReadableText(null);
+            _lastSpokenText = null;
+        }
+
         /// <summary>
         /// Sets the current readable text block for line-by-line navigation.
-        /// Called automatically when High/Normal priority text is announced.
+        /// A screen with multiple panels can supply an additional lifetime check.
         /// </summary>
-        public static void SetReadableText(string text)
+        public static void SetReadableText(string text) => SetReadableText(text, null);
+
+        // An immutable snapshot supplies its own predicate. Reviewing the same
+        // snapshot again must continue from the current line.
+        internal static void UseReadableSnapshot(string text, Func<bool> snapshotActive)
         {
-            if (string.IsNullOrEmpty(text))
+            if (snapshotActive != _reviewOwnerActive) SetReadableText(text, snapshotActive);
+        }
+
+        internal static void SetReadableText(string text, Func<bool> ownerActive)
+        {
+            _reviewOwnerActive = null;
+            if (string.IsNullOrWhiteSpace(text))
             {
                 _currentLines = null;
                 _lineIndex = -1;
                 return;
             }
 
+            _reviewOwnerActive = ownerActive;
             _currentLines = text.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None);
             _lineIndex = -1;
         }
@@ -304,7 +330,7 @@ namespace BlippoAccess
         /// </summary>
         public static void NextLine()
         {
-            if (_currentLines == null || _currentLines.Length == 0)
+            if (!HasReadableText)
             {
                 OutputDirect(Loc.Get("line_no_text"));
                 return;
@@ -319,7 +345,7 @@ namespace BlippoAccess
             if (_lineIndex < _currentLines.Length - 1)
             {
                 _lineIndex++;
-                OutputDirect($"{Loc.Get("line_number", _lineIndex + 1, _currentLines.Length)}: {_currentLines[_lineIndex]}");
+                OutputNumberedLine();
             }
             else
             {
@@ -332,7 +358,7 @@ namespace BlippoAccess
         /// </summary>
         public static void PreviousLine()
         {
-            if (_currentLines == null || _currentLines.Length == 0)
+            if (!HasReadableText)
             {
                 OutputDirect(Loc.Get("line_no_text"));
                 return;
@@ -351,7 +377,7 @@ namespace BlippoAccess
             if (_lineIndex > 0)
             {
                 _lineIndex--;
-                OutputDirect($"{Loc.Get("line_number", _lineIndex + 1, _currentLines.Length)}: {_currentLines[_lineIndex]}");
+                OutputNumberedLine();
             }
             else
             {
@@ -359,10 +385,26 @@ namespace BlippoAccess
             }
         }
 
+        private static void OutputNumberedLine()
+        {
+            string line = _currentLines[_lineIndex].TrimEnd();
+            string position = Loc.Get("line_number", _lineIndex + 1, _currentLines.Length);
+            if (line.Length == 0)
+            {
+                OutputDirect(position);
+                return;
+            }
+
+            // Keep the text and its position together in one utterance.
+            string separator = ".!?…。！？".IndexOf(line[line.Length - 1]) >= 0 ? " " : ". ";
+            OutputDirect(line + separator + position);
+        }
+
         /// <summary>
-        /// Whether there is multi-line text available for line-by-line reading.
+        /// Whether the active context still owns one or more lines of text.
         /// </summary>
-        public static bool HasReadableText => _currentLines != null && _currentLines.Length > 1;
+        public static bool HasReadableText => _currentLines != null && _currentLines.Length > 0
+            && (_reviewOwnerActive == null || _reviewOwnerActive());
 
         #endregion
 
