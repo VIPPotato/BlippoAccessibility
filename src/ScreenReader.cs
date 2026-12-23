@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using MelonLoader;
 
 namespace BlippoAccess
 {
@@ -23,36 +21,11 @@ namespace BlippoAccess
     }
 
     /// <summary>
-    /// Wrapper for Tolk screenreader library.
+    /// The mod's speech service. Only <see cref="PrismSpeech"/> calls the native library.
     /// Provides announcement history (F3/F4/F5) and line-by-line reading (Ctrl+Up/Down).
     /// </summary>
     public static class ScreenReader
     {
-        #region Native Imports
-
-        [DllImport("Tolk.dll")]
-        private static extern void Tolk_Load();
-
-        [DllImport("Tolk.dll")]
-        private static extern void Tolk_Unload();
-
-        [DllImport("Tolk.dll")]
-        private static extern bool Tolk_IsLoaded();
-
-        [DllImport("Tolk.dll")]
-        private static extern bool Tolk_HasSpeech();
-
-        [DllImport("Tolk.dll", CharSet = CharSet.Unicode)]
-        private static extern bool Tolk_Output(string text, bool interrupt);
-
-        [DllImport("Tolk.dll")]
-        private static extern bool Tolk_Silence();
-
-        [DllImport("Tolk.dll", CharSet = CharSet.Unicode)]
-        private static extern IntPtr Tolk_DetectScreenReader();
-
-        #endregion
-
         #region Fields
 
         private static bool _available = false;
@@ -75,48 +48,19 @@ namespace BlippoAccess
         #region Public Methods
 
         /// <summary>
-        /// Initializes Tolk. Call once at mod startup.
+        /// Starts the speech transport. Call once at mod startup.
         /// </summary>
         public static void Initialize()
         {
             if (_initialized) return;
-
-            try
-            {
-                Tolk_Load();
-                _available = Tolk_IsLoaded() && Tolk_HasSpeech();
-
-                if (_available)
-                {
-                    IntPtr srNamePtr = Tolk_DetectScreenReader();
-                    string srName = srNamePtr != IntPtr.Zero
-                        ? Marshal.PtrToStringUni(srNamePtr)
-                        : "Unknown";
-                    MelonLogger.Msg($"Screenreader detected: {srName}");
-                }
-                else
-                {
-                    MelonLogger.Warning("No screenreader detected or Tolk not available");
-                }
-            }
-            catch (DllNotFoundException)
-            {
-                MelonLogger.Error("Tolk.dll not found! Place BOTH Tolk.dll AND nvdaControllerClient64.dll in the game folder.");
-                _available = false;
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Error($"Failed to initialize Tolk: {ex.Message}");
-                _available = false;
-            }
-
+            _available = PrismSpeech.Start();
             _initialized = true;
         }
 
         /// <summary>
         /// Announces text via the screenreader with Normal priority.
         /// </summary>
-        public static void Say(string text, bool interrupt = true)
+        public static void Say(string text, bool interrupt = false)
         {
             Say(text, interrupt, SayPriority.Normal);
         }
@@ -129,7 +73,7 @@ namespace BlippoAccess
         {
             if (string.IsNullOrEmpty(text)) return;
 
-            // Drop identical text within the dedup window so duplicates don't reach Tolk or history.
+            // Drop identical text within the dedup window before speech or history.
             int now = Environment.TickCount;
             if (string.Equals(text, _lastSpokenText, StringComparison.Ordinal)
                 && unchecked(now - _lastSpokenTick) < DuplicateWindowMs)
@@ -147,15 +91,13 @@ namespace BlippoAccess
             }
 
             if (!_available) return;
+            PrismSpeech.Speak(text, interrupt);
+        }
 
-            try
-            {
-                Tolk_Output(text, interrupt);
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Warning($"ScreenReader.Say failed: {ex.Message}");
-            }
+        // Queues a private readout without deduplication, history, or speech-text logs.
+        internal static void SayTransientRequested(string text)
+        {
+            if (_available && !string.IsNullOrEmpty(text)) PrismSpeech.SpeakTransient(text);
         }
 
         /// <summary>
@@ -163,7 +105,7 @@ namespace BlippoAccess
         /// </summary>
         public static void SayHigh(string text)
         {
-            Say(text, true, SayPriority.High);
+            Say(text, false, SayPriority.High);
         }
 
         /// <summary>
@@ -184,32 +126,22 @@ namespace BlippoAccess
         }
 
         /// <summary>
-        /// Stops current speech immediately.
+        /// Requests a stop and discards queued speech.
         /// </summary>
         public static void Stop()
         {
             if (!_available) return;
-
-            try
-            {
-                Tolk_Silence();
-            }
-            catch { }
+            PrismSpeech.Silence();
         }
 
         /// <summary>
-        /// Shuts down Tolk. Call when the game closes.
+        /// Shuts down the speech worker when the game closes.
         /// </summary>
         public static void Shutdown()
         {
             if (!_initialized) return;
-
-            try
-            {
-                Tolk_Unload();
-            }
-            catch { }
-
+            // Leave Prism's COM and RPC teardown to process exit.
+            PrismSpeech.Stop(freeNative: false);
             _initialized = false;
             _available = false;
         }
@@ -420,15 +352,7 @@ namespace BlippoAccess
             DebugLogger.LogScreenReader($"[review] {text}");
 
             if (!_available) return;
-
-            try
-            {
-                Tolk_Output(text, true);
-            }
-            catch (Exception ex)
-            {
-                MelonLogger.Warning($"ScreenReader output failed: {ex.Message}");
-            }
+            PrismSpeech.Speak(text, false);
         }
 
         #endregion
