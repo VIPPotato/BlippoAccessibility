@@ -12,6 +12,8 @@ namespace BlippoAccess
             ["help_keys"] = ("F1, ayuda. F2, pantalla actual. F5, repetir. F3 y F4, retroceder y avanzar en el historial. F6, tiempo transcurrido en la emisión o leer la sección de créditos. Control con flecha arriba o abajo, leer línea por línea. F12, modo de depuración.", "F1, ajuda. F2, tela atual. F5, repetir. F3 e F4, voltar e avançar no histórico. F6, tempo decorrido na transmissão ou leitura da seção dos créditos. Ctrl com a seta para cima ou para baixo, leitura linha por linha. F12, modo de depuração.", "F1 帮助。F2 当前界面。F5 重复上一条。F3 和 F4 在历史记录中向前或向后浏览。F6 播报节目已播放的时间，或朗读当前演职员表章节。Ctrl 加上、下方向键逐行查看。F12 调试模式。"),
             ["current_screen"] = ("Pantalla actual: {0}", "Tela atual: {0}", "当前界面：{0}"),
             ["current_screen_detail"] = ("{0}. {1}", "{0}. {1}", "{0}。{1}"),
+            ["progress_developer_menu"] = ("Menú de depuración: {0}", "Menu de depuração: {0}", "调试菜单：{0}"),
+            ["progress_developer_panel"] = ("Información de depuración: {0}", "Informações de depuração: {0}", "调试信息：{0}"),
             ["history_end"] = ("Fin del historial", "Fim do histórico", "已到历史记录末尾"),
             ["line_no_text"] = ("No hay texto para leer", "Não há texto para ler", "没有可读文本"),
             ["line_number"] = ("Línea {0} de {1}", "Linha {0} de {1}", "第 {0} 行，共 {1} 行"),

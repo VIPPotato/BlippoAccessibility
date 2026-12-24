@@ -132,6 +132,8 @@ namespace BlippoAccess
             _english["help_keys"] = "F1 Help. F2 Current screen. F5 Repeat. F3 and F4 History back and forward. F6 Elapsed time on broadcast, or read credits section. Control Up and Down for line by line. F11 Hook diagnostics. F12 Debug mode.";
             _english["current_screen"] = "Current screen: {0}";
             _english["current_screen_detail"] = "{0}. {1}";
+            _english["progress_developer_menu"] = "Debug menu: {0}";
+            _english["progress_developer_panel"] = "Debug info: {0}";
 
             // ===== HOOK DIAGNOSTICS =====
             _english["diag_summary"] = "Hook status. Called: {0}. No recorded call: {1}. Failed checks: {2}.";

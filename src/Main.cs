@@ -17,6 +17,7 @@ namespace BlippoAccess
         #region Fields
 
         private static bool _gameReady = false;
+        private static int? _readScreenFrame;
 
         /// <summary>
         /// True once GameManager.instance has come up, so handlers can safely interact.
@@ -24,7 +25,7 @@ namespace BlippoAccess
         public static bool IsGameReady => _gameReady;
 
         /// <summary>
-        /// Debug mode - when true, logs all screenreader output and detailed game state.
+        /// Debug mode - when true, logs ordinary screenreader output and detailed game state.
         /// Toggle with F12.
         /// </summary>
         public static bool DebugMode = false;
@@ -66,6 +67,13 @@ namespace BlippoAccess
             UpdateHandlers();
         }
 
+        public override void OnLateUpdate()
+        {
+            int? frame = _readScreenFrame;
+            _readScreenFrame = null;
+            if (frame == Time.frameCount && Application.isFocused) AnnounceCurrentScreen();
+        }
+
         private static bool CheckGameReady()
         {
             if (_gameReady) return true;
@@ -84,6 +92,8 @@ namespace BlippoAccess
             MelonLogger.Msg($"Scene loaded: {sceneName}");
             DebugLogger.LogState($"Scene changed to: {sceneName}");
             _gameReady = false;
+            _readScreenFrame = null;
+            DeveloperReadouts.Reset();
             ReviewInput.Reset();
             MenuValueReader.Reset();
             PointerHandler.Reset();
@@ -157,7 +167,10 @@ namespace BlippoAccess
             if (Input.GetKeyDown(KeyCode.F2))
             {
                 DebugLogger.LogInput("F2", "Where am I");
-                AnnounceCurrentScreen();
+                if (DeveloperReadouts.HasVisibleOverlay(GameManager.currentSystemScreen))
+                    _readScreenFrame = Time.frameCount;
+                else
+                    AnnounceCurrentScreen();
                 return true;
             }
 
@@ -234,6 +247,13 @@ namespace BlippoAccess
             var screen = GameManager.currentSystemScreen;
             if (CreditsHandler.IsActive)
                 screen = SignalLoss.up ? SystemScreen.Type.SIGNAL_LOSS : SystemScreen.Type.CREDITS;
+            string developer = DeveloperReadouts.Read(screen);
+            if (developer != null)
+            {
+                string header = Loc.Get("current_screen", ScreenHandler.GetScreenName(screen));
+                ScreenReader.SayTransientRequested(Loc.Get("current_screen_detail", header, developer));
+                return;
+            }
             if (screen == SystemScreen.Type.MESSAGES || screen == SystemScreen.Type.FEMTOFAX)
             {
                 AnnounceMailLocation(screen);
