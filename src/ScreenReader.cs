@@ -87,7 +87,10 @@ namespace BlippoAccess
         }
 
         // Deliberate F6 repeats are requests, not duplicate UI callbacks.
-        internal static void SayRequested(string text)
+        internal static void SayRequested(string text) => SayDistinct(text);
+
+        // The caption producer has already deduplicated by native cue identity.
+        internal static void SayDistinct(string text)
         {
             if (!string.IsNullOrEmpty(text)) Submit(text, false, SayPriority.Normal);
         }
