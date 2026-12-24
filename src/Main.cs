@@ -113,6 +113,7 @@ namespace BlippoAccess
             {
                 CreditsHandler.PrepareReview();
                 MenuHandler.PrepareReview();
+                GuideHandler.PrepareReview();
             }
             if (review == KeyCode.UpArrow)
             {
@@ -212,6 +213,7 @@ namespace BlippoAccess
             TunerCalibrationHandler.Update();
             CreditsHandler.Update();
             MenuHandler.Update();
+            BroadcastStatusHandler.Update();
         }
 
         #endregion
