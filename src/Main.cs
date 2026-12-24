@@ -113,6 +113,7 @@ namespace BlippoAccess
             {
                 FemtofaxHandler.PrepareReview();
                 CreditsHandler.PrepareReview();
+                PacketteHandler.PrepareReview();
                 MenuHandler.PrepareReview();
                 GuideHandler.PrepareReview();
             }
@@ -211,6 +212,7 @@ namespace BlippoAccess
 
         private void UpdateHandlers()
         {
+            PacketteHandler.Update();
             TunerCalibrationHandler.Update();
             CreditsHandler.Update();
             MenuHandler.Update();
@@ -237,8 +239,9 @@ namespace BlippoAccess
                 AnnounceMailLocation(screen);
                 return;
             }
-            string name = ScreenHandler.GetScreenName(screen);
-            ScreenReader.Say(Loc.Get("current_screen", name));
+            string line = Loc.Get("current_screen", ScreenHandler.GetScreenName(screen));
+            string detail = PacketteReadouts.Read(screen);
+            ScreenReader.SayRequested(detail == null ? line : Loc.Get("current_screen_detail", line, detail));
         }
 
         private static void AnnounceMailLocation(SystemScreen.Type screen)
@@ -257,7 +260,7 @@ namespace BlippoAccess
             }
 
             string line = Loc.Get("current_screen", ScreenHandler.GetScreenName(screen));
-            string details = screen == SystemScreen.Type.MESSAGES ? MessageHandler.ReadInboxSummary() : FemtofaxHandler.ReadLocation();
+            string details = screen == SystemScreen.Type.MESSAGES ? MessageHandler.ReadInboxSummary() ?? PacketteReadouts.Read(screen) : FemtofaxHandler.ReadLocation();
             ScreenReader.SayRequested(details == null ? line : Loc.Get("current_screen_detail", line, details));
         }
 

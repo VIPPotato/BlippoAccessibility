@@ -177,7 +177,8 @@ namespace BlippoAccess
 
             // ===== PACKETTE =====
             _english["packette_scan_complete"] = "Scan complete";
-            _english["packette_nav_hint"] = "Press Backspace to start navigating the program guide";
+            _english["packette_nav_hint"] = "Use Up and Down to browse the program guide.";
+            _english["progress_archive_row"] = "{0}, {1}";
 
             // ===== SIGNAL LOSS =====
             _english["signal_warning"] = "Signal Warning";

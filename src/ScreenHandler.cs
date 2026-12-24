@@ -24,6 +24,7 @@ namespace BlippoAccess
             ScreenReader.ResetContext();
             MenuHandler.ResetInbox();
             FemtofaxHandler.Reset();
+            PacketteHandler.Reset();
             TunerCalibrationHandler.Reset();
             CaptionHandler.Reset();
             BroadcastStatusHandler.Reset();
