@@ -187,6 +187,15 @@ namespace BlippoAccess
             _english["signal_prompt"] = "Signal Loss";
             _english["signal_force"] = "Signal Lost";
 
+            _english["receiver_no_drift"] = "No tuning drift indicated";
+            _english["receiver_off_tune"] = "Receiver off tune. Calibration available";
+            _english["static_power"] = "Static power adjusted";
+            _english["static_tracking"] = "Static tracking adjusted";
+            _english["static_power_tracking"] = "Static power and tracking adjusted";
+            _english["static_effect_triggered"] = "Static effect triggered";
+            _english["static_effect_changed"] = "Static effect changed";
+            _english["static_effect_previewed"] = "Static effect previewed";
+
             // ===== FEMTOFAX =====
             _english["femtofax_welcome"] = "Welcome screen";
             _english["femtofax_program_list"] = "Program list";
@@ -211,6 +220,8 @@ namespace BlippoAccess
             // ===== TUNER CALIBRATION =====
             _english["tuner_locked"] = "locked";
             _english["tuner_unlocked"] = "unlocked";
+            _english["tuner_too_low"] = "too low";
+            _english["tuner_too_high"] = "too high";
             _english["tuner_all_tuned"] = "All frequencies locked";
 
             // ===== CREDITS =====
