@@ -111,6 +111,7 @@ namespace BlippoAccess
             if (!Application.isFocused) return false;
             if (review == KeyCode.UpArrow || review == KeyCode.DownArrow)
             {
+                FemtofaxHandler.PrepareReview();
                 CreditsHandler.PrepareReview();
                 MenuHandler.PrepareReview();
                 GuideHandler.PrepareReview();
@@ -231,8 +232,33 @@ namespace BlippoAccess
             var screen = GameManager.currentSystemScreen;
             if (CreditsHandler.IsActive)
                 screen = SignalLoss.up ? SystemScreen.Type.SIGNAL_LOSS : SystemScreen.Type.CREDITS;
+            if (screen == SystemScreen.Type.MESSAGES || screen == SystemScreen.Type.FEMTOFAX)
+            {
+                AnnounceMailLocation(screen);
+                return;
+            }
             string name = ScreenHandler.GetScreenName(screen);
             ScreenReader.Say(Loc.Get("current_screen", name));
+        }
+
+        private static void AnnounceMailLocation(SystemScreen.Type screen)
+        {
+            if (SignalLoss.up)
+            {
+                string modalName = SignalLoss.currentTypeUp switch
+                {
+                    SignalLoss.ModalType.WARNING => Loc.Get("signal_warning"),
+                    SignalLoss.ModalType.PROMPT => Loc.Get("signal_prompt"),
+                    SignalLoss.ModalType.FORCE => Loc.Get("signal_force"),
+                    _ => ScreenHandler.GetScreenName(SystemScreen.Type.SIGNAL_LOSS)
+                };
+                ScreenReader.SayRequested(Loc.Get("current_screen", modalName));
+                return;
+            }
+
+            string line = Loc.Get("current_screen", ScreenHandler.GetScreenName(screen));
+            string details = screen == SystemScreen.Type.MESSAGES ? MessageHandler.ReadInboxSummary() : FemtofaxHandler.ReadLocation();
+            ScreenReader.SayRequested(details == null ? line : Loc.Get("current_screen_detail", line, details));
         }
 
         #endregion

@@ -11,6 +11,7 @@ namespace BlippoAccess
             ["mod_loaded"] = ("BlippoAccess cargado. Pulsa F1 para obtener ayuda.", "BlippoAccess carregado. Pressione F1 para ouvir a ajuda.", "BlippoAccess 已加载。按 F1 获取帮助。"),
             ["help_keys"] = ("F1, ayuda. F2, pantalla actual. F5, repetir. F3 y F4, retroceder y avanzar en el historial. F6, tiempo transcurrido en la emisión o leer la sección de créditos. Control con flecha arriba o abajo, leer línea por línea. F12, modo de depuración.", "F1, ajuda. F2, tela atual. F5, repetir. F3 e F4, voltar e avançar no histórico. F6, tempo decorrido na transmissão ou leitura da seção dos créditos. Ctrl com a seta para cima ou para baixo, leitura linha por linha. F12, modo de depuração.", "F1 帮助。F2 当前界面。F5 重复上一条。F3 和 F4 在历史记录中向前或向后浏览。F6 播报节目已播放的时间，或朗读当前演职员表章节。Ctrl 加上、下方向键逐行查看。F12 调试模式。"),
             ["current_screen"] = ("Pantalla actual: {0}", "Tela atual: {0}", "当前界面：{0}"),
+            ["current_screen_detail"] = ("{0}. {1}", "{0}. {1}", "{0}。{1}"),
             ["history_end"] = ("Fin del historial", "Fim do histórico", "已到历史记录末尾"),
             ["line_no_text"] = ("No hay texto para leer", "Não há texto para ler", "没有可读文本"),
             ["line_number"] = ("Línea {0} de {1}", "Linha {0} de {1}", "第 {0} 行，共 {1} 行"),
@@ -44,7 +45,14 @@ namespace BlippoAccess
             ["signal_warning"] = ("Aviso de señal", "Aviso de sinal", "信号警告"),
             ["signal_prompt"] = ("Pérdida de señal", "Perda de sinal", "信号丢失"),
             ["signal_force"] = ("Señal perdida", "Sinal perdido", "信号已丢失"),
+            ["femtofax_welcome"] = ("Pantalla de bienvenida", "Tela de boas-vindas", "欢迎界面"),
+            ["femtofax_program_list"] = ("Lista de programas", "Lista de programas", "节目列表"),
+            ["femtofax_program_preview"] = ("Vista previa del programa", "Prévia do programa", "节目预览"),
+            ["femtofax_message_position"] = ("Mensaje {0} de {1}", "Mensagem {0} de {1}", "第 {0} 条消息，共 {1} 条"),
+            ["femtofax_message_open"] = ("Mensaje abierto", "Mensagem aberta", "已打开消息"),
             ["femtofax_rating"] = ("Valoración: {0}", "Avaliação: {0}", "评分：{0}"),
+            ["femtofax_one_star"] = ("Valoración: 1 estrella", "Avaliação: 1 estrela", "评分：1 星"),
+            ["femtofax_multiple_stars"] = ("Valoración: {0} estrellas", "Avaliação: {0} estrelas", "评分：{0} 星"),
             ["broadcast_elapsed"] = ("{0} de {1} segundos, {2} por ciento", "{0} de {1} segundos, {2} por cento", "已播放 {0} 秒，共 {1} 秒，进度百分之 {2}"),
             ["broadcast_elapsed_unavailable"] = ("El tiempo transcurrido solo está disponible en la pantalla de emisión", "O tempo decorrido só está disponível na tela de transmissão", "只能在播放界面查看已播放时间"),
             ["broadcast_elapsed_failed"] = ("Tiempo transcurrido no disponible", "Tempo decorrido indisponível", "无法获取已播放时间"),
@@ -81,6 +89,10 @@ namespace BlippoAccess
             ["pointer_rewind"] = ("Retroceder", "Retroceder", "快退"),
             ["pointer_fast_forward"] = ("Avanzar rápido", "Avançar rapidamente", "快进"),
             ["message_subject"] = ("Asunto: {0}", "Assunto: {0}", "主题：{0}"),
+            ["message_unread"] = ("{0}, sin leer", "{0}, não lida", "{0}，未读"),
+            ["message_page_position"] = ("Página {0} de {1}", "Página {0} de {1}", "第 {0} 页，共 {1} 页"),
+            ["message_inbox_summary"] = ("Bandeja de entrada: {0} en total, {1} sin leer", "Caixa de entrada: {0} no total, {1} não lidas", "收件箱：共 {0} 封，{1} 封未读"),
+            ["message_inbox_summary_page"] = ("Bandeja de entrada: {0} en total, {1} sin leer. {2}", "Caixa de entrada: {0} no total, {1} não lidas. {2}", "收件箱：共 {0} 封，{1} 封未读。{2}"),
         };
 
         internal static string Get(Language language, string key)
