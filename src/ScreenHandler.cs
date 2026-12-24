@@ -13,6 +13,7 @@ namespace BlippoAccess
         internal static void Reset()
         {
             _lastAnnounced = (SystemScreen.Type)(-1);
+            MenuHandler.Reset();
             ClearScreenState();
         }
 
@@ -55,6 +56,7 @@ namespace BlippoAccess
                 if (__0 == _lastAnnounced) return;
 
                 _lastAnnounced = __0;
+                if (__0 != SystemScreen.Type.CONTROL_MENU) MenuHandler.Reset();
                 ClearScreenState();
 
                 string name = GetScreenName(__0);

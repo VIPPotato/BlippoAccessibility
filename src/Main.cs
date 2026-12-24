@@ -85,6 +85,7 @@ namespace BlippoAccess
             DebugLogger.LogState($"Scene changed to: {sceneName}");
             _gameReady = false;
             ReviewInput.Reset();
+            MenuValueReader.Reset();
             ScreenHandler.Reset();
             NewMessageAlertHandler.Reset();
         }
@@ -107,6 +108,8 @@ namespace BlippoAccess
             // Ctrl+Up/Down: line-by-line navigation
             var review = ReviewInput.ReadPress();
             if (!Application.isFocused) return false;
+            if (review == KeyCode.UpArrow || review == KeyCode.DownArrow)
+                MenuHandler.PrepareReview();
             if (review == KeyCode.UpArrow)
             {
                 DebugLogger.LogInput("Ctrl+Up", "Previous line");

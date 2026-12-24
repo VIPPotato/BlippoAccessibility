@@ -156,9 +156,23 @@ namespace BlippoAccess
             _english["screen_femtofax"] = "Femtofax";
             _english["screen_signal_loss"] = "Signal Lost";
 
+            // ===== CONTROL MENU =====
+            _english["menu_current"] = "{0}, current";
+            _english["menu_note_value"] = "{0}: {1}";
+            _english["reset_warning"] = "Choosing Yes deletes your save.";
+            _english["reset_action"] = "Factory Reset";
+            _english["reset_confirm"] = "{0}. Deletes your save.";
+            _english["volume_value"] = "{0} of {1}, {2}";
+            _english["volume_mute"] = "mute";
+            _english["volume_reduced"] = "reduced";
+            _english["volume_moderate"] = "moderate";
+            _english["volume_elevated"] = "elevated";
+            _english["volume_full"] = "full";
+
             // ===== GUIDE =====
             _english["guide_channel"] = "Channel {0}";
             _english["guide_rated"] = "Rated {0}";
+            _english["guide_return"] = "Return to broadcast";
 
             // ===== PACKETTE =====
             _english["packette_scan_complete"] = "Scan complete";
