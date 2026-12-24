@@ -179,7 +179,8 @@ namespace BlippoAccess
 
             // ===== PACKETTE =====
             _english["packette_scan_complete"] = "Scan complete";
-            _english["packette_nav_hint"] = "Press Backspace to start navigating the program guide";
+            _english["packette_nav_hint"] = "Use Up and Down to browse the program guide.";
+            _english["progress_archive_row"] = "{0}, {1}";
 
             // ===== SIGNAL LOSS =====
             _english["signal_warning"] = "Signal Warning";
@@ -187,12 +188,22 @@ namespace BlippoAccess
             _english["signal_force"] = "Signal Lost";
 
             // ===== FEMTOFAX =====
+            _english["femtofax_welcome"] = "Welcome screen";
+            _english["femtofax_program_list"] = "Program list";
+            _english["femtofax_program_preview"] = "Program preview";
+            _english["femtofax_message_position"] = "Message {0} of {1}";
+            _english["femtofax_message_open"] = "Message open";
             _english["femtofax_rating"] = "Rating: {0}";
+            _english["femtofax_one_star"] = "Rating: 1 star";
+            _english["femtofax_multiple_stars"] = "Rating: {0} stars";
 
             // ===== BROADCAST =====
             _english["broadcast_elapsed"] = "{0} of {1} seconds, {2} percent";
+            _english["broadcast_elapsed_unavailable"] = "Elapsed time is only available on the broadcast screen";
+            _english["broadcast_elapsed_failed"] = "Elapsed time is unavailable";
             _english["broadcast_channel"] = "Channel {0}, {1}";
             _english["broadcast_channel_number"] = "Channel {0}";
+            _english["broadcast_static_only"] = "This broadcast intentionally shows static";
 
             // ===== NEW MESSAGE ALERT =====
             _english["new_message_alert"] = "New message received";
@@ -233,6 +244,10 @@ namespace BlippoAccess
 
             // ===== MESSAGES =====
             _english["message_subject"] = "Subject: {0}";
+            _english["message_unread"] = "{0}, unread";
+            _english["message_page_position"] = "Page {0} of {1}";
+            _english["message_inbox_summary"] = "Inbox: {0} total, {1} unread";
+            _english["message_inbox_summary_page"] = "Inbox: {0} total, {1} unread. {2}";
         }
 
         #endregion

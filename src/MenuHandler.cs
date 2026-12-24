@@ -15,7 +15,7 @@ namespace BlippoAccess
     {
         private const float PendingWindowSeconds = 0.5f;
 
-        // The existing menu announcements outside Control Menu keep their own state.
+        // The legacy menu announcements outside Control Menu and Messages keep their own state.
         private static string _lastSubmenuTitle = "";
         private static string _lastButtonText = "";
         private static string _pendingSubmenuTitle;
@@ -29,12 +29,55 @@ namespace BlippoAccess
         private static string _notesText;
         private static Func<bool> _notesOwner;
 
+        private static Submenu _inboxPage;
+        private static MenuButton _lastInboxRow;
+        private static string _lastInboxSpeech;
+        private static string _pendingInboxTitle;
+        private static string _pendingInboxPosition;
+        private static float _inboxTitleExpiresAt;
+
         internal static void Reset()
         {
             _controlPage = null;
             _lastControlRow = null;
             _lastControlSpeech = _pendingControlTitle = _notesText = null;
             _notesOwner = null;
+        }
+
+        internal static void ResetInbox()
+        {
+            _inboxPage = null;
+            _lastInboxRow = null;
+            _lastInboxSpeech = _pendingInboxTitle = _pendingInboxPosition = null;
+        }
+
+        private static Messages FindInboxScreen()
+        {
+            var bookshelf = Bookshelf.instance;
+            return bookshelf != null && bookshelf.systemScreens != null
+                && bookshelf.systemScreens.TryGetValue(SystemScreen.Type.MESSAGES, out var screen)
+                ? screen as Messages : null;
+        }
+
+        internal static Messages CurrentInboxScreen()
+        {
+            if (GameManager.currentSystemScreen != SystemScreen.Type.MESSAGES
+                || SignalLoss.up || CreditsHandler.IsActive) return null;
+            var inbox = FindInboxScreen();
+            if (inbox == null || !inbox.screenEnabled || !inbox.isActiveAndEnabled) return null;
+            var page = inbox.currentSubmenu;
+            return page != null && page.isActiveAndEnabled ? inbox : null;
+        }
+
+        private static bool IsInboxRoute(Submenu page)
+        {
+            if (GameManager.currentSystemScreen == SystemScreen.Type.MESSAGES) return true;
+            if (page == null) return false;
+            var inbox = FindInboxScreen();
+            return inbox != null && (page == inbox.currentSubmenu || page == inbox.mainMenu || page == inbox.messageSubmenu
+                || page == inbox.page1?.submenu || page == inbox.page2?.submenu || page == inbox.page3?.submenu
+                || page == inbox.page4?.submenu || page == inbox.page5?.submenu
+                || (inbox.submenus != null && inbox.submenus.ContainsValue(page)));
         }
 
         private static ControlMenu FindControlMenu()
@@ -90,6 +133,11 @@ namespace BlippoAccess
 
         internal static void PrepareReview()
         {
+            if (GameManager.currentSystemScreen == SystemScreen.Type.MESSAGES)
+            {
+                PrepareInboxReview();
+                return;
+            }
             var page = VisibleControlPage();
             if (page == null) return;
             if (page != _controlPage) BeginControlPage(page);
@@ -101,6 +149,24 @@ namespace BlippoAccess
 
             ScreenReader.SetReadableText(row == null ? null : DescribeControlRow(row, out _),
                 () => _controlPage == page && VisibleControlPage() == page && FocusedRow(page) == row);
+        }
+
+        private static MessageButton FindInboxEntry(Messages inbox, MenuButton row) =>
+            inbox.receivedMessages?.Find(entry => entry != null && entry.isActiveAndEnabled && entry.menuButton == row);
+
+        private static void PrepareInboxReview()
+        {
+            var inbox = CurrentInboxScreen();
+            if (inbox == null || !MessageHandler.IsInboxListOpen()) return;
+            var page = inbox.currentSubmenu;
+            var row = FocusedRow(page);
+            if (row == null) return;
+            var entry = FindInboxEntry(inbox, row);
+            if (entry == null) return; // Back and paging controls do not own message review.
+
+            ScreenReader.SetReadableText(DescribeInboxRow(row, entry, out _),
+                () => CurrentInboxScreen() == inbox && inbox.currentSubmenu == page && MessageHandler.IsInboxListOpen()
+                    && FocusedRow(page) == row && FindInboxEntry(inbox, row) == entry);
         }
 
         private static bool UseNotes(Submenu page, string notes)
@@ -118,6 +184,14 @@ namespace BlippoAccess
         /// <summary>Flushes a submenu title if no first row arrived to carry it.</summary>
         public static void Update()
         {
+            if (_pendingInboxTitle != null || _pendingInboxPosition != null)
+            {
+                var inbox = CurrentInboxScreen();
+                if (inbox == null || inbox.currentSubmenu != _inboxPage) TakeInboxHeading();
+                else if (Time.realtimeSinceStartup >= _inboxTitleExpiresAt)
+                    ScreenReader.SayQueued(TakeInboxHeading());
+            }
+
             if (_pendingControlTitle != null)
             {
                 if (VisibleControlPage() != _controlPage) _pendingControlTitle = null;
@@ -261,7 +335,67 @@ namespace BlippoAccess
             DebugLogger.Log(LogCategory.Handler, "MenuHandler", $"Button: {announcement}");
         }
 
-        // Legacy submenu and row speech outside Control Menu.
+        private static void RevealInboxPage(Messages inbox, Submenu page)
+        {
+            // MessageDisplay owns the opened subject/body. Its callback runs inside Reveal.
+            if (page != _inboxPage || page == inbox.messageSubmenu) return;
+
+            var heading = page.menuTitleLocalizedText;
+            string title = heading != null && heading.textField != null ? UiText.Clean(heading.textField.text) : "";
+            if (title.Length == 0) title = UiText.Clean(page.title);
+            _pendingInboxTitle = title.Length == 0 ? null : title;
+            _pendingInboxPosition = MessageHandler.ReadInboxPagePosition(inbox);
+            _inboxTitleExpiresAt = Time.realtimeSinceStartup + PendingWindowSeconds;
+        }
+
+        private static string TakeInboxHeading(string label = null)
+        {
+            string title = string.Equals(_pendingInboxTitle, label, StringComparison.OrdinalIgnoreCase) ? null : _pendingInboxTitle;
+            string heading = JoinAnnouncement(title, _pendingInboxPosition);
+            _pendingInboxTitle = _pendingInboxPosition = null;
+            return heading;
+        }
+
+        private static string DescribeInboxRow(MenuButton row, MessageButton entry, out string label)
+        {
+            var localized = row.localizedText;
+            label = localized == null ? "" : UiText.Clean(localized.cachedText);
+            if (label.Length == 0 && localized != null && localized.textField != null && localized.textField.isActiveAndEnabled)
+                label = UiText.Clean(localized.textField.text);
+            // Native navigation and action buttons can also display a separate value.
+            if (entry == null || label.Length == 0)
+            {
+                var labels = new List<string>();
+                foreach (var field in row.GetComponentsInChildren<TMP_Text>())
+                {
+                    if (field == null || !field.isActiveAndEnabled || field == row.numberText) continue;
+                    string text = UiText.Clean(field.text);
+                    if (!UiText.IsDecorative(text) && !labels.Contains(text)) labels.Add(text);
+                }
+                if (labels.Count != 0) label = string.Join(", ", labels);
+            }
+            if (label.Length == 0) return null;
+            string textWithFlag = entry != null && entry.flag != null && entry.flag.isActiveAndEnabled
+                ? Loc.Get("message_unread", label) : label;
+            string number = row.numberText == null ? "" : UiText.Clean(row.numberText.text);
+            return number.Length == 0 ? textWithFlag : $"{number}, {textWithFlag}";
+        }
+
+        private static void AnnounceInboxRow(Messages inbox, MenuButton row, Submenu page)
+        {
+            var entry = MessageHandler.IsInboxListOpen() ? FindInboxEntry(inbox, row) : null;
+            string speech = DescribeInboxRow(row, entry, out var label);
+            if (string.IsNullOrEmpty(speech)) return;
+            bool pending = page == _inboxPage && (_pendingInboxTitle != null || _pendingInboxPosition != null);
+            if (!pending && row == _lastInboxRow && speech == _lastInboxSpeech) return;
+            _lastInboxRow = row;
+            _lastInboxSpeech = speech;
+            if (pending) speech = JoinAnnouncement(TakeInboxHeading(label), speech);
+            ScreenReader.SayQueued(speech);
+            DebugLogger.Log(LogCategory.Handler, "MenuHandler", $"Button: {speech}");
+        }
+
+        // Legacy submenu and row speech outside Control Menu and Messages.
         private static string GetButtonText(MenuButton button)
         {
             if (button == null) return null;
@@ -297,6 +431,13 @@ namespace BlippoAccess
             public static void Prefix(Submenu __instance)
             {
                 if (__instance != null && __instance == VisibleControlPage()) BeginControlPage(__instance);
+
+                var inbox = CurrentInboxScreen();
+                if (inbox == null || __instance != inbox.currentSubmenu) return;
+                ResetInbox();
+                _inboxPage = __instance;
+                // Clear the previous page before the native onReveal event can supply the body.
+                ScreenReader.ResetContext();
             }
 
             public static void Postfix(Submenu __instance)
@@ -305,6 +446,12 @@ namespace BlippoAccess
                 if (IsControlMenuRoute(__instance))
                 {
                     RevealControlPage(__instance);
+                    return;
+                }
+                if (IsInboxRoute(__instance))
+                {
+                    var inbox = CurrentInboxScreen();
+                    if (inbox != null && __instance == inbox.currentSubmenu) RevealInboxPage(inbox, __instance);
                     return;
                 }
                 string title = __instance.title;
@@ -345,6 +492,13 @@ namespace BlippoAccess
                 if (IsControlMenuRoute(page))
                 {
                     AnnounceControlRow(__instance, page);
+                    return;
+                }
+                if (IsInboxRoute(page))
+                {
+                    var inbox = CurrentInboxScreen();
+                    if (inbox != null && page == inbox.currentSubmenu && IsUsableRow(__instance, page))
+                        AnnounceInboxRow(inbox, __instance, page);
                     return;
                 }
                 string text = GetButtonText(__instance);

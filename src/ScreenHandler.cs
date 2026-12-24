@@ -14,6 +14,7 @@ namespace BlippoAccess
         {
             _lastAnnounced = (SystemScreen.Type)(-1);
             CreditsHandler.Reset();
+            GuideHandler.ResetBroadcastReview();
             MenuHandler.Reset();
             ClearScreenState();
         }
@@ -21,7 +22,13 @@ namespace BlippoAccess
         private static void ClearScreenState()
         {
             ScreenReader.ResetContext();
+            MenuHandler.ResetInbox();
+            FemtofaxHandler.Reset();
+            PacketteHandler.Reset();
             TunerCalibrationHandler.Reset();
+            CaptionHandler.Reset();
+            BroadcastStatusHandler.Reset();
+            GuideHandler.Reset();
         }
 
         /// <summary>
