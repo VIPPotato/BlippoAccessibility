@@ -83,6 +83,17 @@ namespace BlippoAccess
             _lastSpokenText = text;
             _lastSpokenTick = now;
 
+            Submit(text, interrupt, priority);
+        }
+
+        // Deliberate F6 repeats are requests, not duplicate UI callbacks.
+        internal static void SayRequested(string text)
+        {
+            if (!string.IsNullOrEmpty(text)) Submit(text, false, SayPriority.Normal);
+        }
+
+        private static void Submit(string text, bool interrupt, SayPriority priority)
+        {
             DebugLogger.LogScreenReader(text);
 
             if (priority != SayPriority.Low)
